@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Little Christmas Magic 🎄</title>
+<style>
+:root{--lav:#c9b5ef;--deep:#4b3276;--pink:#f7dff0;--gold:#f6d889}
+*{box-sizing:border-box}
+body{margin:0;font-family:Georgia,serif;color:#fff;background:radial-gradient(circle at top,#335b55,#102d2a 60%,#081d1c);min-height:100vh;text-align:center;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(#fff9 1px,transparent 1px);background-size:37px 37px;opacity:.35}
+header{padding:34px 16px 10px;position:relative}
+h1{font-size:clamp(2rem,7vw,3.5rem);margin:8px 0;color:#ffe9ad;text-shadow:0 3px 16px #0008}
+.sub{color:#f6eafc;font-size:1.05rem}
+.tree-wrap{position:relative;width:min(92vw,390px);margin:12px auto 24px;padding:20px 12px 10px}
+.tree{font-size:clamp(145px,42vw,230px);line-height:1.1;filter:drop-shadow(0 12px 16px #0007)}
+.star{font-size:42px;position:absolute;top:0;left:50%;transform:translateX(-50%);animation:twinkle 1.5s infinite alternate}
+@keyframes twinkle{to{filter:drop-shadow(0 0 14px #ffe78b);transform:translateX(-50%) scale(1.15)}}
+.gifts{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:-20px}
+.gift{border:1px solid #ffffff70;border-radius:15px;background:linear-gradient(145deg,#d8c3f6,#9276c7);font-size:39px;width:76px;height:76px;cursor:pointer;box-shadow:0 7px 15px #0005;transition:.2s}
+.gift:hover{transform:translateY(-7px) rotate(-4deg)}
+.gift:active{transform:scale(.94)}
+.panel{display:none;width:min(92%,570px);margin:18px auto;padding:23px;border:1px solid #ffffff55;border-radius:22px;background:#ffffff16;backdrop-filter:blur(9px);box-shadow:0 12px 32px #0004;animation:pop .35s ease}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+.panel h2{color:#ffe7a5;margin:0 0 10px}
+.message{font-size:1.1rem;line-height:1.7;color:#fff8f0}
+.close{margin-top:15px;border:0;border-radius:20px;padding:9px 18px;background:#f5dfae;color:#49346d;cursor:pointer;font-weight:bold}
+.nav{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:20px}
+.nav button,.action{border:0;border-radius:22px;padding:11px 18px;background:#eadcfb;color:#4a326c;font-weight:bold;cursor:pointer}
+.section{display:none;width:min(94%,650px);margin:20px auto 40px;padding:22px;border-radius:22px;background:#ffffff16;border:1px solid #ffffff55}
+.section h2{color:#ffe7a5}
+input[type=file],textarea{display:block;margin:12px auto;padding:10px;width:min(100%,440px);border-radius:12px;border:1px solid #ffffff77;background:#fff;color:#39264e}
+textarea{min-height:95px}
+#puzzle{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:min(90vw,360px);aspect-ratio:1;margin:15px auto}
+.tile{border:2px solid #fff8;border-radius:5px;background-size:300% 300%;cursor:grab;min-width:0;min-height:0}
+.tile.selected{outline:4px solid #ffe48e;transform:scale(.96)}
+.hint{color:#f6eafc;font-size:.94rem}
+#status{color:#ffe7a5;min-height:25px}
+footer{padding:10px 15px 30px;color:#e8dff2}
+</style>
+</head>
+<body>
+<header>
+  <div class="sub">A little surprise made with love and Christmas magic</div>
+  <h1>Merry Christmas! 🎄</h1>
+  <div class="sub">Tap a gift under the tree to discover a little message ✨</div>
+</header>
+<div class="tree-wrap">
+  <div class="star">⭐</div>
+  <div class="tree">🎄</div>
+  <div class="gifts">
+    <button class="gift" onclick="openGift(0)" aria-label="Gift one">🎁</button>
+    <button class="gift" onclick="openGift(1)" aria-label="Gift two">🎀</button>
+    <button class="gift" onclick="openGift(2)" aria-label="Gift three">🧸</button>
+    <button class="gift" onclick="openGift(3)" aria-label="Gift four">🎁</button>
+  </div>
+</div>
+
+<div class="panel" id="giftPanel">
+  <h2 id="giftTitle"></h2>
+  <p class="message" id="giftMessage"></p>
+  <button class="close" onclick="closeGift()">Close ✨</button>
+</div>
+
+<div class="nav">
+  <button onclick="showSection('wish')">💌 Leave a Wish</button>
+  <button onclick="showSection('game')">🧩 Photo Puzzle</button>
+</div>
+
+<section class="section" id="wish">
+  <h2>Send a Christmas Wish 💌</h2>
+  <p class="hint">Write a little Christmas message below.</p>
+  <textarea id="wishText" placeholder="Write your wish here..."></textarea>
+  <button class="action" onclick="saveWish()">Save my wish</button>
+  <p class="hint" id="wishStatus"></p>
+</section>
+
+<section class="section" id="game">
+  <h2>Christmas Photo Puzzle 🧩</h2>
+  <p class="hint">Choose a photo, then tap two pieces to swap them and complete the picture.</p>
+  <input type="file" id="photoInput" accept="image/*">
+  <div id="puzzle"></div>
+  <p id="status">Choose a photo to start the puzzle.</p>
+  <button class="action" onclick="shufflePuzzle()">Shuffle pieces</button>
+  <div id="finish" class="message" style="display:none;margin-top:18px">🎉 You did it! Merry Christmas! May your days be filled with happiness, beautiful memories, and lovely surprises. ❤️</div>
+</section>
+
+<footer>Made with Christmas wishes, warm thoughts & a little sparkle ✨</footer>
+
+<script>
+const gifts = [
+  {title:"A Pocketful of Happiness 💛", message:"May your Christmas be filled with little moments of happiness, endless smiles, and beautiful memories. You deserve all the happiness in the world. ❤️"},
+  {title:"A Ribbon of Good Wishes 🎀", message:"May every day bring you new reasons to smile. May your dreams come true, your heart stay happy, and your life be filled with wonderful surprises. 🌸"},
+  {title:"A Warm Christmas Hug 🤗", message:"Sending you a little Christmas magic, a thousand warm wishes, and the biggest virtual hug. May you always feel loved, appreciated, and special. ❤️"},
+  {title:"A Star for Your Dreams ⭐", message:"Like the brightest star in the Christmas sky, may your dreams shine beautifully. Never stop believing in yourself. Your best moments are still waiting for you. ✨"}
+];
+let opened = new Set();
+function openGift(i){
+ document.getElementById('giftTitle').textContent=gifts[i].title;
+ document.getElementById('giftMessage').textContent=gifts[i].message;
+ const p=document.getElementById('giftPanel');p.style.display='block';
+ p.scrollIntoView({behavior:'smooth',block:'center'});
+ opened.add(i);
+ if(opened.size===4){
+   setTimeout(()=>{document.getElementById('giftTitle').textContent='A Little Christmas Wish for You 🎄';
+   document.getElementById('giftMessage').textContent='Merry Christmas! May this Christmas bring you beautiful memories, endless happiness, and a heart full of love. Thank you for being part of this little Christmas surprise. ❤️✨';},650);
+ }
+}
+function closeGift(){document.getElementById('giftPanel').style.display='none'}
+function showSection(id){document.querySelectorAll('.section').forEach(s=>s.style.display='none');document.getElementById(id).style.display='block';document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'})}
+function saveWish(){
+ const value=document.getElementById('wishText').value.trim();
+ document.getElementById('wishStatus').textContent=value?'Your wish is written here on this page. Copy it before closing if you want to keep it. ❤️':'Please write a wish first.';
+}
+let imageURL=null, tiles=[], selected=null;
+const puzzle=document.getElementById('puzzle');
+document.getElementById('photoInput').addEventListener('change',e=>{
+ const f=e.target.files[0]; if(!f)return;
+ if(imageURL)URL.revokeObjectURL(imageURL);
+ imageURL=URL.createObjectURL(f);tiles=[0,1,2,3,4,5,6,7,8];shufflePuzzle();
+});
+function shufflePuzzle(){
+ if(!imageURL){document.getElementById('status').textContent='Choose a photo first.';return}
+ for(let i=tiles.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[tiles[i],tiles[j]]=[tiles[j],tiles[i]]}
+ selected=null;renderPuzzle();document.getElementById('finish').style.display='none';
+ document.getElementById('status').textContent='Tap one piece, then another piece to swap them.';
+}
+function renderPuzzle(){
+ puzzle.innerHTML='';
+ tiles.forEach((v,pos)=>{
+  const d=document.createElement('button');d.className='tile'+(selected===pos?' selected':'');d.style.backgroundImage=`url("${imageURL}")`;
+  d.style.backgroundPosition=`${(v%3)*50}% ${Math.floor(v/3)*50}%`;
+  d.setAttribute('aria-label','Puzzle piece '+(pos+1));
+  d.onclick=()=>chooseTile(pos);puzzle.appendChild(d);
+ });
+}
+function chooseTile(pos){
+ if(selected===null){selected=pos;renderPuzzle();return}
+ if(selected===pos){selected=null;renderPuzzle();return}
+ [tiles[selected],tiles[pos]]=[tiles[pos],tiles[selected]];selected=null;renderPuzzle();
+ if(tiles.every((v,i)=>v===i)){document.getElementById('status').textContent='Puzzle completed! 🎉';document.getElementById('finish').style.display='block'}
+}
+</script>
+</body>
+</html>
